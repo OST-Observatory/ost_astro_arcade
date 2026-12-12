@@ -20,6 +20,8 @@ const GAMES := [
 		"color": Color("81c784"), "scene": "res://games/solar/solar_game.tscn", "status": "ready"},
 	{"id": "constellations", "title": "GAME_CONSTELLATIONS", "desc": "GAME_CONSTELLATIONS_DESC",
 		"icon": "stars", "color": Color("90caf9"), "scene": "res://games/constellations/constellation_game.tscn", "status": "ready"},
+	{"id": "memory", "title": "GAME_MEMORY", "desc": "GAME_MEMORY_DESC", "icon": "grid_view",
+		"color": Color("ffd166"), "scene": "res://games/memory/memory_game.tscn", "status": "ready"},
 	{"id": "nbody", "title": "GAME_NBODY", "desc": "GAME_NBODY_DESC", "icon": "hub",
 		"color": Color("f48fb1"), "status": "ready",
 		"external": {"path_setting": "external/nbody_path",

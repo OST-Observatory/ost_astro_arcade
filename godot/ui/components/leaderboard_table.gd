@@ -6,11 +6,16 @@ extends VBoxContainer
 const MEDALS := [Color("ffcf86"), Color("d7dbe4"), Color("d9a06b")]
 
 
-static func make(game_id: String, today_only: bool, rows := 10, highlight_id := "", width := 900.0) -> LeaderboardTable:
+static func make(game_id: String, today_only: bool, rows := 10, highlight_id := "", width := 900.0,
+		dedupe := false) -> LeaderboardTable:
 	var t := LeaderboardTable.new()
 	t.custom_minimum_size = Vector2(width, 0)
 	t.add_theme_constant_override("separation", 6)
 	var all: Array = Scores.top(game_id, 500, today_only)
+	# Keep only the best entry per player, so a child playing the same game several times
+	# does not fill the table with multiple own entries ("the first place appears twice").
+	if dedupe:
+		all = dedupe_by_player(all)
 	if all.is_empty():
 		var empty := UiTheme.label("LB_EMPTY", UiTheme.SIZE_BODY - 2, "regular", UiTheme.TEXT_DIM)
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -71,3 +76,17 @@ static func _cell(text: String, size: int, kind: String, color: Color, min_w: fl
 	l.custom_minimum_size = Vector2(min_w, 0)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return l
+
+
+## Keeps, per player name, only the best (highest-scoring) entry, sorted by score desc.
+## So a child playing the same game repeatedly does not crowd the table with repeats of
+## itself ("the first place appears twice"). Pure function, no autoloads → unit-testable.
+static func dedupe_by_player(all: Array) -> Array:
+	var best := {}   # player -> entry with the highest score
+	for e in all:
+		var name := str(e.get("name", ""))
+		if not best.has(name) or int(e.get("score", 0)) > int(best[name].get("score", 0)):
+			best[name] = e
+	var out: Array = best.values()
+	out.sort_custom(func(a, b): return int(a.get("score", 0)) > int(b.get("score", 0)))
+	return out
