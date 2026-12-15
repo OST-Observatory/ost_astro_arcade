@@ -46,6 +46,19 @@ GAME_CONSTELLATIONS,Sternbilder,Constellations,Constelaciones
 GAME_CONSTELLATIONS_DESC,Finde Sternbilder am echten Himmel,Find constellations in the real sky,Encuentra constelaciones en el cielo real
 GAME_MEMORY,Astro-Memory,Astro Memory,Memoria astro
 GAME_MEMORY_DESC,Finde die passenden Bilderpaare,Find the matching pairs of images,Encuentra los pares de imágenes iguales
+GAME_MEMORY_DUEL,Memory zu zweit,Memory for two,Memoria para dos
+MEMORY_MODE,Wie möchtest du spielen?,How do you want to play?,¿Cómo quieres jugar?
+MEMORY_MODE_SOLO,Allein,On my own,Solo
+MEMORY_MODE_SOLO_DESC,"Pärchen finden, Sterne sammeln und die Bestenliste knacken","Find pairs, collect stars and crack the leaderboard","Encuentra parejas, colecciona estrellas y entra en la clasificación"
+MEMORY_MODE_DUEL,Duell zu zweit,Duel for two,Duelo para dos
+MEMORY_MODE_DUEL_DESC,"Ein Brett, abwechselnd: Wer findet die meisten Pärchen?","One board, taking turns: who finds the most pairs?","Un tablero, por turnos: ¿quién encuentra más parejas?"
+MEM_DUEL_TURN,Spieler %d ist dran,Player %d's turn,Turno del jugador %d
+MEM_DUEL_AGAIN,Spieler %d nochmal!,Player %d again!,¡Otra vez el jugador %d!
+MEM_DUEL_SCORES,Spieler %d: %d,Player %d: %d,Jugador %d: %d
+MEM_DUEL_WINS,Spieler %d gewinnt!,Player %d wins!,¡Gana el jugador %d!
+MEM_DUEL_DRAW,Unentschieden!,It's a draw!,¡Empate!
+MEM_DUEL_RESULT,%d zu %d · %d Paare,%d to %d · %d pairs,%d a %d · %d parejas
+MEM_DUEL_REMATCH,Revanche!,Rematch!,¡Revancha!
 MEMORY_HINT,Finde die zusammengehörenden Bilder,Find the matching images,Encuentra las imágenes que van juntas
 MEMORY_PAIRS,%d von %d Paaren gefunden,%d of %d pairs found,%d de %d parejas encontradas
 MEMORY_DONE,Geschafft!,Done!,¡Hecho!
