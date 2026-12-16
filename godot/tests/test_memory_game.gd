@@ -136,3 +136,42 @@ func test_credits_dialog_lists_sources() -> void:
 		assert_true(brect.position.y + brect.size.y <= 1440.0 + 1.0, "close button on screen")
 	game.free()
 	tree.free()
+
+
+## The duel builds its board through the shared MemoryTable and has the credits button.
+func test_duel_builds_board() -> void:
+	var tree := SceneTree.new()
+	var duel := MemoryDuel.new()
+	tree.root.add_child(duel)
+	duel.rng_seed = 5
+	Session.set_difficulty(Session.Difficulty.EXPLORER)
+	duel.call("_start")
+	var expected: int = MemoryLogic.GRIDS["explorer"].x * MemoryLogic.GRIDS["explorer"].y
+	assert_eq(duel._cards.size(), expected)
+	var infos := 0
+	for ch in duel.get_children():
+		if ch is BigButton:
+			infos += 1
+	assert_eq(infos, 1, "duel has the credits button")
+	duel.free()
+	tree.free()
+
+
+## The clock stands still and cards ignore taps while the credits dialog is open.
+func test_credits_pause_clock() -> void:
+	var tree := SceneTree.new()
+	var game := (load(SCRIPT) as GDScript).new() as Control
+	tree.root.add_child(game)
+	game.skip_intro = true
+	game.rng_seed = 3
+	Session.set_difficulty(Session.Difficulty.EXPLORER)
+	game.call("_start")
+	game._process(2.0)
+	assert_eq(game._elapsed, 2.0)
+	game.call("_show_credits")
+	game._process(5.0)
+	assert_eq(game._elapsed, 2.0, "clock paused while credits are open")
+	game._on_tapped(0)
+	assert_false(game._cards[0].face_up, "no flipping behind the dialog")
+	game.free()
+	tree.free()

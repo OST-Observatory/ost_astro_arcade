@@ -93,3 +93,19 @@ func test_full_game_winner_and_draw() -> void:
 	assert_eq(d2.winner(), 0)
 	d2.scores = [0, MemoryDuelLogic.POINTS_PER_PAIR]
 	assert_eq(d2.winner(), 1)
+
+
+## An invalid pair (same card twice, or a matched card) neither scores nor passes the turn.
+func test_invalid_pair_keeps_turn() -> void:
+	var d := _duel("explorer")
+	assert_false(d.try_pair(0, 0))
+	assert_eq(d.current_player, 0, "no turn change for the same card twice")
+	assert_eq(d.misses, 0)
+	var partner := -1
+	for i in range(1, d.logic.card_count()):
+		if d.card(i).id == d.card(0).id:
+			partner = i
+	assert_true(d.try_pair(0, partner))
+	assert_false(d.try_pair(0, partner))
+	assert_eq(d.current_player, 0, "no turn change for an already matched pair")
+	assert_eq(d.scores[0], MemoryDuelLogic.POINTS_PER_PAIR)

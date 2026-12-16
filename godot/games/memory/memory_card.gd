@@ -26,18 +26,18 @@ var _star: Label
 var _flip: Tween
 
 
-func setup(motive: Dictionary, idx: int, size: Vector2) -> void:
+func setup(motive: Dictionary, idx: int, card_size: Vector2) -> void:
 	index = idx
-	custom_minimum_size = size
-	self.size = size   # children need the real size for the VBox layout to work at once
+	custom_minimum_size = card_size
+	size = card_size   # children need the real size for the VBox layout to work at once
 	focus_mode = Control.FOCUS_NONE
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	add_theme_stylebox_override("normal", UiTheme.box(UiTheme.SURFACE_HI, Color(UiTheme.ACCENT, 0.5)))
 	add_theme_stylebox_override("hover", UiTheme.box(UiTheme.SURFACE_HI, Color(UiTheme.ACCENT, 0.8)))
 	add_theme_stylebox_override("pressed", UiTheme.box(UiTheme.SURFACE_HI, Color(UiTheme.ACCENT, 0.8)))
-	pressed.connect(func():
-		Audio.play("tap")
-		tapped.emit(index))
+	# No sound here: the game plays its own tick only for taps that actually flip a card
+	# (a second sound on every tap doubled up, and tapping an open card made noise).
+	pressed.connect(func(): tapped.emit(index))
 	resized.connect(func(): pivot_offset = size / 2.0)
 
 	# Face container: a VBox lays out image (fills the free space) and caption (fixed
@@ -66,7 +66,7 @@ func setup(motive: Dictionary, idx: int, size: Vector2) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://ui/rounded_rect.gdshader")
 	mat.set_shader_parameter("radius", UiTheme.RADIUS)
-	mat.set_shader_parameter("rect_size", size)
+	mat.set_shader_parameter("rect_size", card_size)
 	_face.material = mat
 	_face.resized.connect(func(): mat.set_shader_parameter("rect_size", _face.size))
 	_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -93,7 +93,7 @@ func setup(motive: Dictionary, idx: int, size: Vector2) -> void:
 	_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_back)
-	_star = UiTheme.icon("stars", int(minf(size.x, size.y) * 0.45), UiTheme.ACCENT)
+	_star = UiTheme.icon("stars", int(minf(card_size.x, card_size.y) * 0.45), UiTheme.ACCENT)
 	_star.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_star.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_back.add_child(_star)
@@ -138,6 +138,12 @@ func lock_match(col := UiTheme.SUCCESS) -> void:
 	_name.add_theme_color_override("font_color", col)
 	for st in ["normal", "hover", "pressed"]:
 		add_theme_stylebox_override(st, UiTheme.box(Color(col, 0.22), col, 5))
+	# Pulse only after the flip has finished: both tweens animate the scale, and running
+	# them together swallowed the flip of the second card.
+	if _flip and _flip.is_running():
+		await _flip.finished
+	if not is_inside_tree():
+		return
 	var pulse := create_tween().set_parallel()
 	pulse.tween_property(self, "scale", Vector2.ONE * 1.05, 0.18).set_trans(Tween.TRANS_QUAD)
 	pulse.tween_property(self, "scale", Vector2.ONE, 0.14).set_delay(0.18).set_trans(Tween.TRANS_QUAD)

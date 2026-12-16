@@ -91,3 +91,52 @@ func test_points_and_stars() -> void:
 	sloppy.pairs = 4
 	sloppy.misses = 8
 	assert_eq(sloppy.stars(50.0), 1)
+
+
+## The difficulty's own level comes first: a pro board holds every pro motive (there are
+## fewer than 15), an explorer board only explorer motives (there are more than 6).
+func test_pool_prefers_own_level() -> void:
+	for seed in [1, 2, 3, 4, 5]:
+		var counts := {}
+		var l := MemoryLogic.new()
+		l.load_data()
+		for m in l.motives:
+			counts[int(m.level)] = counts.get(int(m.level), 0) + 1
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed
+		l.new_round("explorer", rng)
+		for i in l.card_count():
+			assert_eq(int(l.card(i).level), 0, "explorer board only has explorer motives")
+		rng.seed = seed
+		l.new_round("pro", rng)
+		var pro := {}
+		for i in l.card_count():
+			if int(l.card(i).level) == 2:
+				pro[l.card(i).id] = true
+		assert_eq(pro.size(), mini(counts.get(2, 0), l.pairs), "pro board uses all pro motives first")
+
+
+## A card cannot be paired with itself, and matched cards cannot be paired again.
+func test_invalid_pairs_change_nothing() -> void:
+	var l := _logic("explorer")
+	assert_false(l.try_pair(0, 0), "same card twice is no pair")
+	assert_eq(l.matches, 0)
+	assert_eq(l.attempts, 0)
+	var partner := -1
+	for i in range(1, l.card_count()):
+		if l.card(i).id == l.card(0).id:
+			partner = i
+	assert_true(l.try_pair(0, partner))
+	assert_false(l.try_pair(0, partner), "matched pair cannot score twice")
+	assert_eq(l.matches, 1)
+	assert_eq(l.attempts, 1)
+
+
+## Good play with the unavoidable misses of a perfect memory (~0.6 per pair) and a
+## realistic pace still reaches 3 stars.
+func test_good_play_gets_three_stars() -> void:
+	var l := MemoryLogic.new()
+	l.pairs = 15
+	l.misses = 10
+	assert_eq(l.stars(80.0), 3)
+	assert_true(l.points(80.0) > l.pairs * 100 / 2, "good play keeps more than half the points")

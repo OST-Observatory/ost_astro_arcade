@@ -39,23 +39,29 @@ func new_round(difficulty: String, rng: RandomNumberGenerator) -> void:
 	grid = GRIDS.get(difficulty, GRIDS.researcher)
 	pairs = (grid.x * grid.y) / 2
 
-	# Motive pool: the difficulty's own level first, then easier ones, so an explorer
-	# never sees hard lookalikes and a pro gets enough variety.
+	# Motive pool: the difficulty's own level first, then easier levels, and harder ones
+	# only as a last resort – so an explorer never sees hard lookalikes and a pro gets
+	# the pro motives first. Each level is shuffled on its own, so the priority holds
+	# (one random draw over the merged pool would ignore it).
 	if motives.is_empty():
 		load_data()
-	var pool: Array = []
-	for lvl in [level_of(difficulty), level_of("researcher"), level_of("explorer")]:
-		for m in motives:
-			if int(m.level) == lvl and not pool.has(m):
-				pool.append(m)
-
+	var own := level_of(difficulty)
+	var levels: Array[int] = []
+	for lvl in range(own, -1, -1):
+		levels.append(lvl)
+	for lvl in range(own + 1, level_of("pro") + 1):
+		levels.append(lvl)
 	var used: Array = []
-	while used.size() < pairs and not pool.is_empty():
-		var idx := rng.randi_range(0, pool.size() - 1)
-		var m = pool[idx]
-		if not used.has(m.id):
+	for lvl in levels:
+		var tier: Array = motives.filter(func(m): return int(m.level) == lvl)
+		_shuffle(tier, rng)
+		for m in tier:
+			if used.size() >= pairs:
+				break
 			used.append(m)
-		pool.remove_at(idx)
+	if used.size() < pairs:
+		push_error("MemoryLogic: only %d motives for %d pairs" % [used.size(), pairs])
+		pairs = used.size()
 	var picked: Array = []
 	for m in used:
 		picked.append(m)
@@ -86,7 +92,12 @@ func level_of(difficulty: String) -> int:
 
 ## The motive at a cell ("null" once that pair is matched away).
 func card(index: int) -> Variant:
-	return _board[index] if _board[index] != null else null
+	return _board[index]
+
+
+## Number of cards on the board (normally grid.x * grid.y).
+func card_count() -> int:
+	return _board.size()
 
 
 func cards_left() -> int:
@@ -104,8 +115,9 @@ func is_finished() -> bool:
 
 ## Checks the two face-up cards `a` and `b`, records the attempt and, if they match,
 ## removes the pair from the board (it stays face-up). True if they matched.
+## Invalid pairs (the same card twice, or an already matched card) change nothing.
 func try_pair(a: int, b: int) -> bool:
-	if is_matched(a) or is_matched(b):
+	if not is_valid_pair(a, b):
 		return false
 	attempts += 1
 	if _board[a].id == _board[b].id:
@@ -117,10 +129,27 @@ func try_pair(a: int, b: int) -> bool:
 	return false
 
 
+## True if `a` and `b` are two different cards that are still on the board.
+func is_valid_pair(a: int, b: int) -> bool:
+	return a != b and not is_matched(a) and not is_matched(b)
+
+
+## Scoring balance. Even a player with perfect recall needs ~1.6 turns per pair on
+## average (unknown cards must be uncovered first), i.e. ~0.6 unavoidable misses per pair,
+## and every turn costs a few seconds of flipping. Thresholds sit above that floor so
+## good play earns 3 stars without luck.
+const MISS_COST := 20         # points per miss
+const GRACE_PER_PAIR := 6.0   # s per pair without time penalty
+const COST_PER_SECOND := 3.0  # points per second beyond the grace time
+const STARS_3 := Vector2(0.8, 6.0)    # max misses per pair, max seconds per pair
+const STARS_2 := Vector2(1.5, 12.0)
+
+
 ## Points: perfect pairs are rewarded, wasted moves and time are penalised.
 func points(seconds: float) -> int:
 	var base := pairs * 100
-	var loss := int(misses * 20.0 + maxf(seconds - pairs * 3.0, 0.0) * 4.0)
+	var overtime := maxf(seconds - pairs * GRACE_PER_PAIR, 0.0)
+	var loss := int(misses * MISS_COST + overtime * COST_PER_SECOND)
 	return maxi(20, base - loss)
 
 
@@ -128,8 +157,8 @@ func points(seconds: float) -> int:
 func stars(seconds: float) -> int:
 	var err := float(misses) / maxf(pairs, 1)
 	var pace := seconds / maxf(pairs, 1)
-	if err <= 0.25 and pace <= 5.0:
+	if err <= STARS_3.x and pace <= STARS_3.y:
 		return 3
-	if err <= 0.6 and pace <= 9.0:
+	if err <= STARS_2.x and pace <= STARS_2.y:
 		return 2
 	return 1
