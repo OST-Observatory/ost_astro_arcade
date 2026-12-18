@@ -1,6 +1,7 @@
 ## Memory game rules without UI (unit tested): grid size and motive pool per difficulty,
 ## a playable board (pairs shuffled), turn/attempt tracking, points and stars.
-## Motives: planets, moons, nebulae, galaxies – the OST's own images plus solar textures.
+## Motives: planets, moons, nebulae, galaxies – mostly the OST's own images (gallery motives
+## are built by tools/memory/build_memory.py), plus a few NASA/ESA planet photos.
 class_name MemoryLogic
 extends RefCounted
 
