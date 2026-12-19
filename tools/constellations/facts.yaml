@@ -1,7 +1,7 @@
 # One or two short sentences per constellation, shown after it has been traced.
 # Drafted for the kiosk; please have them checked by the OST team.
 Dip:
-  de: "Der Große Wagen ist kein eigenes Sternbild, sondern der hellste Teil der Großen Bärin. Er steht bei uns das ganze Jahr über am Himmel."
+  de: "Der Große Wagen ist kein eigenes Sternbild, sondern der hellste Teil des Großen Bären. Er steht bei uns das ganze Jahr über am Himmel."
   en: "The Big Dipper is not a constellation of its own but the brightest part of the Great Bear. From Germany it can be seen all year round."
   es: "El Carro Mayor no es una constelación propia, sino la parte más brillante de la Osa Mayor. Desde Alemania se ve durante todo el año."
 Cas:
@@ -9,7 +9,7 @@ Cas:
   en: "In Greek myth, Cassiopeia was a vain queen, the mother of Andromeda. From Germany her “W” can be seen all year round."
   es: "En la mitología griega, Casiopea era una reina vanidosa, madre de Andrómeda. Desde Alemania su «W» se ve durante todo el año."
 UMa:
-  de: "Die Große Bärin enthält den Großen Wagen. Verlängert man seine hintere Kante etwa fünfmal, trifft man auf den Polarstern."
+  de: "Der Große Bär enthält den Großen Wagen. Verlängert man seine hintere Kante etwa fünfmal, trifft man auf den Polarstern."
   en: "The Great Bear contains the Big Dipper. Extend its back edge about five times and you reach the Pole Star."
   es: "La Osa Mayor contiene el Carro Mayor. Si prolongas unas cinco veces su borde trasero, llegas a la Estrella Polar."
 Ori:
@@ -28,10 +28,10 @@ Leo:
   de: "Der Löwe gehört zum Tierkreis. Sein Kopf sieht aus wie ein rückwärts geschriebenes Fragezeichen, darunter leuchtet Regulus."
   en: "The Lion is a zodiac constellation. Its head looks like a backwards question mark, with bright Regulus at the bottom."
   es: "El León es una constelación del zodiaco. Su cabeza parece un signo de interrogación al revés, con la brillante Régulo abajo."
-UMi:
-  de: "Im Kleinen Bären steht der Polarstern. Er steht fast genau über dem Nordpol der Erde, darum scheint sich der ganze Himmel um ihn zu drehen."
-  en: "The Little Bear holds the Pole Star. It sits almost exactly above Earth's North Pole, so the whole sky seems to turn around it."
-  es: "En la Osa Menor está la Estrella Polar. Está casi justo encima del polo norte de la Tierra, por eso todo el cielo parece girar a su alrededor."
+LDp:
+  de: "Der Kleine Wagen besteht aus den hellsten Sternen des Kleinen Bären. Am Ende seiner Deichsel steht der Polarstern, um den sich der ganze Himmel zu drehen scheint."
+  en: "The Little Dipper is made of the brightest stars of the Little Bear. At the end of its handle is the Pole Star, around which the whole sky seems to turn."
+  es: "El Carro Menor son las estrellas más brillantes de la Osa Menor. Al final de su lanza está la Estrella Polar, en torno a la cual parece girar todo el cielo."
 CrB:
   de: "Die Nördliche Krone ist ein kleiner Halbkreis aus Sternen. In der Sage ist sie die Krone der Ariadne."
   en: "The Northern Crown is a small semicircle of stars. In myth it is the crown of Ariadne."
@@ -49,7 +49,7 @@ Tau:
   en: "The red star Aldebaran is the eye of the Bull. Nearby lie the Pleiades, a star cluster you can see with the naked eye."
   es: "La estrella roja Aldebarán es el ojo del Toro. Muy cerca están las Pléyades, un cúmulo de estrellas visible a simple vista."
 Boo:
-  de: "Der Bärenhüter treibt die Große Bärin über den Himmel. Sein Stern Arktur ist der hellste Stern des nördlichen Himmels."
+  de: "Der Bärenhüter treibt den Großen Bären über den Himmel. Sein Stern Arktur ist der hellste Stern des nördlichen Himmels."
   en: "The Herdsman drives the Great Bear across the sky. Its star Arcturus is the brightest star of the northern sky."
   es: "El Boyero conduce a la Osa Mayor por el cielo. Su estrella Arturo es la más brillante del cielo del norte."
 Peg:
@@ -73,7 +73,7 @@ Per:
   en: "In myth, Perseus saved Andromeda from a sea monster. His constellation contains Algol, a star that regularly gets dimmer."
   es: "En el mito, Perseo salvó a Andrómeda de un monstruo marino. En su constelación está Algol, una estrella que se oscurece con regularidad."
 Dra:
-  de: "Der Drache windet sich zwischen Großer und Kleiner Bärin. Vor fast 5000 Jahren war sein Stern Thuban der Polarstern."
+  de: "Der Drache windet sich zwischen Großem und Kleinem Bären. Vor fast 5000 Jahren war sein Stern Thuban der Polarstern."
   en: "The Dragon winds between the Great and the Little Bear. Almost 5000 years ago, its star Thuban was the pole star."
   es: "El Dragón serpentea entre la Osa Mayor y la Osa Menor. Hace casi 5000 años su estrella Thuban era la estrella polar."
 Her:

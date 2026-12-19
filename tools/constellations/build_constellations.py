@@ -22,14 +22,24 @@ FILES = ["constellations.lines.json", "stars.6.json", "starnames.json", "constel
 MAG_LIMIT = 6.0
 # Curated, visible from Potsdam (52.4 N), by difficulty.
 LEVELS = {
-    "explorer": ["Dip", "Cas", "Cyg", "Lyr", "Leo", "UMi", "CrB", "Del", "Aql"],
+    "explorer": ["Dip", "Cas", "Cyg", "Lyr", "Leo", "LDp", "CrB", "Del", "Aql"],
     "researcher": ["Ori", "Gem", "Tau", "Boo", "Peg", "Aur", "Cep", "CMa"],
     "pro": ["UMa", "Per", "Dra", "Her", "And", "Vir", "Cnc"],
 }
-# Asterisms: a well-known part of a constellation, used as an easy target.
+# Asterisms: a well-known part of a constellation, used as an easy target. The Little Dipper
+# uses the whole stick figure of Ursa Minor, which is exactly its seven stars – so it is
+# named after what the player actually traces (tester report: "not the Little Bear but
+# the Little Dipper").
 ASTERISMS = {
     "Dip": {"of": "UMa", "hips": [53910, 54061, 58001, 59774, 62956, 65378, 67301],
             "name": {"de": "Großer Wagen", "en": "Big Dipper", "es": "Carro Mayor", "la": "Ursa Major"}},
+    "LDp": {"of": "UMi", "hips": [11767, 72607, 75097, 77055, 79822, 82080, 85822],
+            "name": {"de": "Kleiner Wagen", "en": "Little Dipper", "es": "Carro Menor", "la": "Ursa Minor"}},
+}
+# d3-celestial gives the asterism names as English names of the whole constellations.
+NAME_FIXES = {
+    "UMa": {"en": "Great Bear"},
+    "UMi": {"en": "Little Bear"},
 }
 
 
@@ -105,7 +115,8 @@ def main() -> None:
             p = cons[ast["of"] if ast else cid]
             out_cons.append({
                 "id": cid, "level": level,
-                "name": ast["name"] if ast else {"de": p["de"], "en": p["en"], "es": p["es"], "la": p["name"]},
+                "name": ast["name"] if ast else {"de": p["de"], "en": p["en"], "es": p["es"], "la": p["name"]}
+                | NAME_FIXES.get(cid, {}),
                 "center": [round(center_ra, 3), round(center_dec, 3)], "radius": round(radius, 3),
                 "edges": [list(e) for e in sorted(edges)], "brightest": brightest,
                 "fact": facts[cid],

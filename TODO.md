@@ -18,16 +18,11 @@ on the kiosk fetched with `kiosk/fetch_feedback.sh`).
 
 ## Constellations
 
-- [ ] **Little Bear vs. Little Dipper** (report `2026-12-14_17-04-37_2898`, explorer, 2nd
-  constellation): "Das ist nicht die kleine Bärin, sondern der kleine Wagen." The figure for `UMi`
-  is the seven stars of the Little Dipper, but it is called "Kleiner Bär". Related naming issues
-  in `godot/assets/data/constellations/sky.json` (names come from d3-celestial via
-  `tools/constellations/build_constellations.py`):
-  - `UMi`: de "Kleiner Bär", but en "Little Dipper" – inconsistent.
-  - `UMa`: en "Big Dipper" for the whole Great Bear (the Big Dipper is the separate asterism `Dip`).
-  - `UMa`: name "Großer Bär", fact text "Große Bärin".
-  Decide on the naming (e.g. "Kleiner Wagen" as asterism like `Dip`, or keep the constellation
-  and say in the fact that the figure is the Little Dipper) and fix the names in the build script.
+- [x] **Little Bear vs. Little Dipper** (report `2026-12-14_17-04-37_2898`) — done (2026-12-19):
+  the explorer target is now the asterism `LDp` "Kleiner Wagen" / "Little Dipper" / "Carro Menor"
+  (part of Ursa Minor, like `Dip` for Ursa Major). English names of `UMa`/`UMi` fixed to
+  "Great Bear"/"Little Bear" (d3-celestial gives the Dipper names), German facts consistently say
+  "Großer/Kleiner Bär".
 
 ## Older tester reports (status unclear)
 
