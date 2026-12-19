@@ -1,5 +1,6 @@
 ## Shared base of the solo memory game and the two-player duel: board layout, card grid,
-## the tap/flip/turn flow, the picture-credits dialog and the result panel frame.
+## the tap/flip/turn flow, the fact bar under the board, the picture-credits dialog and
+## the result panel frame.
 ## Subclasses supply the rules through a few hooks (_board_logic, _try_pair, _pair_found,
 ## _pair_missed, _match_color), so a fix to the board or the tap flow applies to both.
 class_name MemoryTable
@@ -15,6 +16,8 @@ const FLIP := MemoryCard.FLIP
 const CARD_PAD := MemoryCard.CARD_PAD
 const CAPTION_H := MemoryCard.CAPTION_H
 const CREDITS_POS := Vector2(2420, 42)
+## Bar under the board: after each found pair it tells something about the object.
+const FACT_BAR := Rect2(40, 1334, 2480, 96)
 
 var skip_intro := false   # screenshots/tests
 var rng_seed := 0
@@ -25,6 +28,9 @@ var _open: Array[int] = []    # indices of the face-up cards in this turn
 var _busy := false
 var _playing := false
 var _paused := false          # e.g. while the credits dialog is open (stops the clock)
+var _fact_name: Label
+var _fact_text: Label
+var _fact_fade: Tween
 
 
 # --- hooks for the subclasses -------------------------------------------------------
@@ -102,10 +108,58 @@ func _build_board() -> void:
 	add_child(_grid)
 	for i in logic.card_count():
 		var c := MemoryCard.new()
-		c.setup(logic.card(i), i, card_size)
+		c.setup(logic.card(i), i, card_size, logic.names_hidden())
 		c.tapped.connect(_on_tapped)
 		_grid.add_child(c)
 		_cards.append(c)
+	_add_fact_bar()
+
+
+## The fact bar starts with a hint; each found pair replaces it with name + fact.
+func _add_fact_bar() -> void:
+	var panel := PanelContainer.new()
+	panel.position = FACT_BAR.position
+	panel.size = FACT_BAR.size
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", UiTheme.box(Color(UiTheme.SURFACE_HI, 0.85), Color(UiTheme.SCIENCE, 0.35), 2))
+	add_child(panel)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(row)
+	_fact_name = UiTheme.label("", UiTheme.SIZE_BODY - 2, "semibold", UiTheme.ACCENT_HI)
+	_fact_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_fact_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_fact_name.visible = false
+	row.add_child(_fact_name)
+	_fact_text = UiTheme.label("MEMORY_FACT_HINT", UiTheme.SIZE_BODY - 2, "regular", UiTheme.TEXT_DIM)
+	_fact_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_fact_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_fact_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_fact_text)
+
+
+## Shows the name and the short fact of the motive at card `index` in the fact bar.
+func _show_fact(index: int) -> void:
+	var logic := _board_logic()
+	var m: Dictionary = logic.card_motive(index)
+	var text := logic.fact(str(m.id), I18n.locale)
+	if text == "":
+		return
+	var names: Dictionary = m.get("name", {})
+	_fact_name.text = str(names.get(I18n.locale, names.get("en", m.id)))
+	_fact_name.visible = true
+	_fact_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_fact_text.text = text
+	_fact_text.add_theme_color_override("font_color", UiTheme.TEXT)
+	if _fact_fade and _fact_fade.is_valid():
+		_fact_fade.kill()
+	_fact_name.modulate.a = 0.0
+	_fact_text.modulate.a = 0.0
+	_fact_fade = create_tween().set_parallel()
+	_fact_fade.tween_property(_fact_name, "modulate:a", 1.0, 0.35)
+	_fact_fade.tween_property(_fact_text, "modulate:a", 1.0, 0.35)
 
 
 # --- tap flow -----------------------------------------------------------------------
@@ -129,6 +183,7 @@ func _on_tapped(index: int) -> void:
 		var col := _match_color(a)
 		_cards[a].lock_match(col)
 		_cards[b].lock_match(col)
+		_show_fact(a)
 		Audio.play("success")
 		_busy = false
 		_pair_found()

@@ -60,6 +60,7 @@ MEM_DUEL_DRAW,Unentschieden!,It's a draw!,¡Empate!
 MEM_DUEL_RESULT,%d zu %d · %d Paare,%d to %d · %d pairs,%d a %d · %d parejas
 MEM_DUEL_REMATCH,Revanche!,Rematch!,¡Revancha!
 MEMORY_HINT,Finde die zusammengehörenden Bilder,Find the matching images,Encuentra las imágenes que van juntas
+MEMORY_FACT_HINT,Finde ein Paar und erfahre mehr über das Objekt,Find a pair to learn more about the object,Encuentra una pareja y descubre más sobre el objeto
 MEMORY_PAIRS,%d von %d Paaren gefunden,%d of %d pairs found,%d de %d parejas encontradas
 MEMORY_DONE,Geschafft!,Done!,¡Hecho!
 MEMORY_RESULT,%d Paare in %02d:%02d mit %d Fehlversuchen,%d pairs in %02d:%02d with %d misses,%d parejas en %02d:%02d con %d fallos

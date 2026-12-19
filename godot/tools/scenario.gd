@@ -6,7 +6,7 @@
 ## obs_* take CAM=px,py,pz,tx,ty,tz, obs_night POINT=ha,dec[,dome_az], obs_day also SHOT=<shot> and SHUTTER=0..1, obs_street FLY=<seconds> for the intro flight,
 ## puzzle_half LOOSE=n, dome_open TAP=miss|hit for a tap in the pointing phase, VIEW=roof to step outside, ZOOM=n zoom-out steps inside, dome FIGURES=1 and LOOK=alt,az, measure FRAME=0..2.
 ## gal_* take GAL=<target>, gal_stars/gal_stable RUN=1 to let the stars move, gal_stars UNLOCK=bh,stars, KNOBS=bh:100,stars:2.5 and WHY=1.
-## mem|mem_open|mem_result show the memory board, the board with every card face up, or its solved/result state.
+## mem|mem_open|mem_result show the memory board, the board with every card face up, or its solved/result state; mem PAIRS=n solves the first n pairs.
 extends Control
 
 const HUB := "res://hub/hub.tscn"
@@ -387,6 +387,18 @@ func _ready() -> void:
 				await get_tree().process_frame
 				for c in mg._cards:
 					c.show_face()
+			if scenario == "mem" and OS.get_environment("PAIRS") != "":
+				await get_tree().process_frame
+				var first := {}
+				var solved := 0
+				for i in mg._cards.size():
+					var m: Dictionary = mg.logic.card(i)
+					if not first.has(m.id):
+						first[m.id] = i
+					elif solved < int(OS.get_environment("PAIRS")):
+						mg._on_tapped(first[m.id])
+						mg._on_tapped(i)
+						solved += 1
 			if scenario == "mem_result":
 				await get_tree().process_frame
 				# Solve the board twice over (perfect play) so the board is done and the

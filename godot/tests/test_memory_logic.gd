@@ -140,3 +140,31 @@ func test_good_play_gets_three_stars() -> void:
 	l.misses = 10
 	assert_eq(l.stars(80.0), 3)
 	assert_true(l.points(80.0) > l.pairs * 100 / 2, "good play keeps more than half the points")
+
+
+## Every motive has a short fact in all three languages (shown after its pair is found).
+func test_every_motive_has_a_fact() -> void:
+	var l := MemoryLogic.new()
+	l.load_data()
+	for m in l.motives:
+		for loc in ["de", "en", "es"]:
+			var t: String = l.fact(str(m.id), loc)
+			assert_true(t != "", "%s: fact in %s" % [m.id, loc])
+			assert_true(t.length() <= 140, "%s/%s fact too long for the bar: %d" % [m.id, loc, t.length()])
+	for id in l.facts:
+		assert_true(l.motives.any(func(m): return m.id == id), "fact for unknown motive %s" % id)
+
+
+## Names are hidden on pro only, and a matched cell still knows its motive.
+func test_names_hidden_and_motive_after_match() -> void:
+	for diff in ["explorer", "researcher", "pro"]:
+		assert_eq(_logic(diff).names_hidden(), diff == "pro", diff)
+	var l := _logic("explorer")
+	var partner := -1
+	for i in range(1, l.card_count()):
+		if l.card(i).id == l.card(0).id:
+			partner = i
+	var id: String = l.card(0).id
+	assert_true(l.try_pair(0, partner))
+	assert_eq(l.card(0), null)
+	assert_eq(l.card_motive(0).id, id)

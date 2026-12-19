@@ -4,6 +4,8 @@
 ## picture or past the card edge. The face is a VBoxContainer so the image and caption
 ## always get real, positive sizes (a bare Control wrapper made them collapse to zero in
 ## some rows – the bug the testers saw as "no image, run-on text").
+## The back shows the OST logo. On "pro" the caption stays empty until the pair is found,
+## so the lookalike pictures have to be told apart by eye, not by reading.
 ## Shared by the solo game and the two-player duel.
 class_name MemoryCard
 extends Button
@@ -11,6 +13,8 @@ extends Button
 const FLIP := 0.14           # s, one half of a flip animation
 const CARD_PAD := 12.0       # px, inset between the card edge and its image
 const CAPTION_H := 50.0      # px, separate strip under the image (never on it)
+const LOGO := preload("res://assets/brand/ost_logo_512.png")
+const LOGO_SCALE := 0.62     # logo size relative to the shorter card side
 
 signal tapped(index: int)
 
@@ -22,11 +26,11 @@ var _face: TextureRect
 var _caption: Control
 var _name: Label
 var _back: Panel
-var _star: Label
+var _logo: TextureRect
 var _flip: Tween
 
 
-func setup(motive: Dictionary, idx: int, card_size: Vector2) -> void:
+func setup(motive: Dictionary, idx: int, card_size: Vector2, hide_name := false) -> void:
 	index = idx
 	custom_minimum_size = card_size
 	size = card_size   # children need the real size for the VBox layout to work at once
@@ -85,18 +89,28 @@ func setup(motive: Dictionary, idx: int, card_size: Vector2) -> void:
 	_name.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name.visible = not hide_name   # shown by lock_match once the pair is found
 	_caption.add_child(_name)
 
-	# Back: dark card with the star glyph.
+	# Back: dark card with the OST logo, centred.
 	_back = Panel.new()
 	_back.add_theme_stylebox_override("panel", UiTheme.box(Color(0.08, 0.1, 0.2, 0.95), Color(UiTheme.ACCENT, 0.55), 3))
 	_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_back)
-	_star = UiTheme.icon("stars", int(minf(card_size.x, card_size.y) * 0.45), UiTheme.ACCENT)
-	_star.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_star.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_back.add_child(_star)
+	_logo = TextureRect.new()
+	_logo.texture = LOGO
+	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var logo_px := minf(card_size.x, card_size.y) * LOGO_SCALE
+	_logo.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_logo.offset_left = -logo_px / 2.0
+	_logo.offset_top = -logo_px / 2.0
+	_logo.offset_right = logo_px / 2.0
+	_logo.offset_bottom = logo_px / 2.0
+	_logo.modulate = Color(1, 1, 1, 0.85)
+	_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_back.add_child(_logo)
 
 
 func _tr_name(motive: Dictionary) -> String:
@@ -134,6 +148,7 @@ func show_back() -> void:
 ## the default green).
 func lock_match(col := UiTheme.SUCCESS) -> void:
 	matched = true
+	_name.visible = true
 	_face.modulate = Color(1.4, 1.4, 1.4)
 	_name.add_theme_color_override("font_color", col)
 	for st in ["normal", "hover", "pressed"]:

@@ -175,3 +175,30 @@ func test_credits_pause_clock() -> void:
 	assert_false(game._cards[0].face_up, "no flipping behind the dialog")
 	game.free()
 	tree.free()
+
+
+## On pro the caption appears only once the pair is found; the fact bar then shows the
+## object's name and fact.
+func test_pro_names_and_fact_bar() -> void:
+	var tree := SceneTree.new()
+	var game := (load(SCRIPT) as GDScript).new() as Control
+	tree.root.add_child(game)
+	game.skip_intro = true
+	game.rng_seed = 3
+	Session.set_difficulty(Session.Difficulty.PRO)
+	game.call("_start")
+	for c in game._cards:
+		assert_false(c._name.visible, "card %d caption hidden on pro" % c.index)
+	assert_false(game._fact_name.visible, "no fact before the first pair")
+	var partner := -1
+	for i in range(1, game._cards.size()):
+		if game.logic.card(i).id == game.logic.card(0).id:
+			partner = i
+	var id: String = game.logic.card(0).id
+	game._on_tapped(0)
+	game._on_tapped(partner)
+	assert_true(game._cards[0]._name.visible and game._cards[partner]._name.visible, "caption shown after the match")
+	assert_true(game._fact_name.visible)
+	assert_eq(game._fact_text.text, game.logic.fact(id, I18n.locale))
+	game.free()
+	tree.free()

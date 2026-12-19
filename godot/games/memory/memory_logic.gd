@@ -6,6 +6,7 @@ class_name MemoryLogic
 extends RefCounted
 
 const DATA := "res://assets/data/memory/motives.json"
+const FACTS := "res://assets/data/memory/facts.json"   # one short fact per motive id
 
 ## Grid per difficulty (rows x cols) and how many (different) motives the board uses.
 ## Explorer: 4x3 (12, "4 fewer" after 4x4/16) with big, easy cards. Researcher: 5x4
@@ -18,9 +19,11 @@ const GRIDS := {
 }
 
 var grid := Vector2i(4, 4)
-var motives: Array = []           # motives the current board uses (playable order)
+var motives: Array = []           # every motive from DATA
+var facts := {}                   # motive id -> {locale: text}
 var diff := "explorer"
 var _board := []                  # board[i] = motive dict (or null once matched)
+var _layout := []                 # layout[i] = motive dict of cell i, kept after matches
 
 var pairs := 0
 var attempts := 0
@@ -31,6 +34,14 @@ var matches := 0
 func load_data() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	motives = parsed.motives
+	var f: Variant = JSON.parse_string(FileAccess.get_file_as_string(FACTS))
+	facts = f.facts if f is Dictionary else {}
+
+
+## The short fact about motive `id` in `locale` (English as fallback, "" if none).
+func fact(id: String, locale: String) -> String:
+	var t: Dictionary = facts.get(id, {})
+	return str(t.get(locale, t.get("en", "")))
 
 
 ## Starts a fresh board for the difficulty: shuffles pool (level-filtered, capped by grid),
@@ -72,6 +83,7 @@ func new_round(difficulty: String, rng: RandomNumberGenerator) -> void:
 	_board.clear()
 	for m in picked:
 		_board.append(m)
+	_layout = picked.duplicate()
 	matches = 0
 	attempts = 0
 	misses = 0
@@ -87,6 +99,12 @@ func _shuffle(arr: Array, rng: RandomNumberGenerator) -> void:
 		arr[j] = tmp
 
 
+## On "pro" the card captions stay hidden until a pair is found, so the lookalike
+## motives must be told apart by the picture, not by reading the name.
+func names_hidden() -> bool:
+	return diff == "pro"
+
+
 func level_of(difficulty: String) -> int:
 	return {"explorer": 0, "researcher": 1, "pro": 2}.get(difficulty, 1)
 
@@ -94,6 +112,11 @@ func level_of(difficulty: String) -> int:
 ## The motive at a cell ("null" once that pair is matched away).
 func card(index: int) -> Variant:
 	return _board[index]
+
+
+## The motive of cell `index`, also after its pair was found.
+func card_motive(index: int) -> Dictionary:
+	return _layout[index]
 
 
 ## Number of cards on the board (normally grid.x * grid.y).
