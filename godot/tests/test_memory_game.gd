@@ -187,8 +187,13 @@ func test_pro_names_and_fact_bar() -> void:
 	game.rng_seed = 3
 	Session.set_difficulty(Session.Difficulty.PRO)
 	game.call("_start")
+	# Let the layout run: without the caption strip the picture fills the card's height.
+	await tree.process_frame
+	await tree.process_frame
 	for c in game._cards:
-		assert_false(c._name.visible, "card %d caption hidden on pro" % c.index)
+		assert_false(c._caption.visible, "card %d caption hidden on pro" % c.index)
+		var inner: float = c.size.y - MemoryCard.CARD_PAD * 1.7
+		assert_true(c._face.size.y >= inner - 1.0, "card %d picture uses the full height: %.0f of %.0f" % [c.index, c._face.size.y, inner])
 	assert_false(game._fact_name.visible, "no fact before the first pair")
 	var partner := -1
 	for i in range(1, game._cards.size()):
@@ -197,7 +202,7 @@ func test_pro_names_and_fact_bar() -> void:
 	var id: String = game.logic.card(0).id
 	game._on_tapped(0)
 	game._on_tapped(partner)
-	assert_true(game._cards[0]._name.visible and game._cards[partner]._name.visible, "caption shown after the match")
+	assert_true(game._cards[0]._caption.visible and game._cards[partner]._caption.visible, "caption shown after the match")
 	assert_true(game._fact_name.visible)
 	assert_eq(game._fact_text.text, game.logic.fact(id, I18n.locale))
 	game.free()

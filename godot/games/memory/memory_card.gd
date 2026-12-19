@@ -4,8 +4,10 @@
 ## picture or past the card edge. The face is a VBoxContainer so the image and caption
 ## always get real, positive sizes (a bare Control wrapper made them collapse to zero in
 ## some rows – the bug the testers saw as "no image, run-on text").
-## The back shows the OST logo. On "pro" the caption stays empty until the pair is found,
-## so the lookalike pictures have to be told apart by eye, not by reading.
+## The back shows the OST logo. On "pro" the caption strip is hidden until the pair is
+## found, so the lookalike pictures have to be told apart by eye, not by reading – and
+## the picture uses the whole card meanwhile (pro cards are small and wide, a caption
+## strip cropped most motives).
 ## Shared by the solo game and the two-player duel.
 class_name MemoryCard
 extends Button
@@ -89,8 +91,8 @@ func setup(motive: Dictionary, idx: int, card_size: Vector2, hide_name := false)
 	_name.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_name.visible = not hide_name   # shown by lock_match once the pair is found
 	_caption.add_child(_name)
+	_caption.visible = not hide_name   # shown by lock_match once the pair is found
 
 	# Back: dark card with the OST logo, centred.
 	_back = Panel.new()
@@ -148,7 +150,7 @@ func show_back() -> void:
 ## the default green).
 func lock_match(col := UiTheme.SUCCESS) -> void:
 	matched = true
-	_name.visible = true
+	_caption.visible = true
 	_face.modulate = Color(1.4, 1.4, 1.4)
 	_name.add_theme_color_override("font_color", col)
 	for st in ["normal", "hover", "pressed"]:
