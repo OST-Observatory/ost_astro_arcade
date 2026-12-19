@@ -6,6 +6,7 @@
 ## obs_* take CAM=px,py,pz,tx,ty,tz, obs_night POINT=ha,dec[,dome_az], obs_day also SHOT=<shot> and SHUTTER=0..1, obs_street FLY=<seconds> for the intro flight,
 ## puzzle_half LOOSE=n, dome_open TAP=miss|hit for a tap in the pointing phase, VIEW=roof to step outside, ZOOM=n zoom-out steps inside, dome FIGURES=1 and LOOK=alt,az, measure FRAME=0..2.
 ## gal_* take GAL=<target>, gal_stars/gal_stable RUN=1 to let the stars move, gal_stars UNLOCK=bh,stars, KNOBS=bh:100,stars:2.5 and WHY=1.
+## mem_duel_result plays a duel to the end (player 1 finds 4 pairs, misses, player 2 finds the rest).
 ## mem|mem_open|mem_result show the memory board, the board with every card face up, or its solved/result state; mem/mem_open PAIRS=n solves the first n pairs.
 extends Control
 
@@ -411,6 +412,26 @@ func _ready() -> void:
 					else:
 						mg._on_tapped(seen[m.id])
 						mg._on_tapped(i)
+		"mem_duel_result":
+			var duel := MemoryDuel.new()
+			duel.rng_seed = 7
+			add_child(duel)
+			await get_tree().process_frame
+			var pairs := {}   # motive id -> [first, second]
+			for i in duel._cards.size():
+				var id: String = duel.logic.card(i).id
+				pairs[id] = pairs.get(id, []) + [i]
+			var ids := pairs.keys()
+			for k in 4:
+				duel._on_tapped(pairs[ids[k]][0])
+				duel._on_tapped(pairs[ids[k]][1])
+			# A miss passes the turn to player 2 (the cards stay open for MISS_KEEP).
+			duel._on_tapped(pairs[ids[4]][0])
+			duel._on_tapped(pairs[ids[5]][0])
+			await get_tree().create_timer(MemoryTable.MISS_KEEP + 0.4).timeout
+			for k in range(4, ids.size()):
+				duel._on_tapped(pairs[ids[k]][0])
+				duel._on_tapped(pairs[ids[k]][1])
 		"obs_day", "obs_dusk", "obs_night", "obs_inside", "obs_street":
 			var vp := SubViewportContainer.new()
 			vp.stretch = true
